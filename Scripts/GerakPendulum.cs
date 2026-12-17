@@ -18,17 +18,63 @@ public class GerakPendulum : MonoBehaviour
     public bool tampilkanGaris = true;
     public bool nyalakanSuara = true;
 
+    [Header("Jejak Angin (Trail)")]
+    public Color warnaJejak = Color.white;
+    [Range(0f, 1f)] public float transparansiJejak = 0.7f;
+    public float lebarJejak = 0.06f;
+    public float durasiJejak = 0.6f;
+
     private List<Transform> daftarBola = new List<Transform>();
     private List<Vector3> titikGantung = new List<Vector3>();
     private List<AudioSource> sumberSuara = new List<AudioSource>();
     private List<float> sudutSebelumnya = new List<float>();
     private float waktu = 0f;
 
+    private Material materialJejak;
+
     private readonly float[] skalaPentatonik = { 261.63f, 293.66f, 329.63f, 392.00f, 440.00f };
 
     void Start()
     {
         BuatBola();
+    }
+
+    // Membuat material untuk jejak (menggantikan material pink/error)
+    private Material AmbilMaterialJejak()
+    {
+        if (materialJejak != null) return materialJejak;
+
+        Shader sh = Shader.Find("Sprites/Default");
+        if (sh == null) sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (sh == null) sh = Shader.Find("Unlit/Color");
+
+        materialJejak = new Material(sh);
+        materialJejak.color = Color.white;
+        return materialJejak;
+    }
+
+    // Mengatur jejak bola menjadi putih seperti angin
+    private void AturJejakAngin(TrailRenderer trail)
+    {
+        trail.material = AmbilMaterialJejak();
+        trail.time = durasiJejak;
+        trail.startWidth = lebarJejak;
+        trail.endWidth = 0f;
+
+        Gradient g = new Gradient();
+        g.SetKeys(
+            new GradientColorKey[]
+            {
+                new GradientColorKey(warnaJejak, 0f),
+                new GradientColorKey(warnaJejak, 1f)
+            },
+            new GradientAlphaKey[]
+            {
+                new GradientAlphaKey(transparansiJejak, 0f),
+                new GradientAlphaKey(0f, 1f)
+            }
+        );
+        trail.colorGradient = g;
     }
 
     public void BuatBola()
@@ -52,9 +98,11 @@ public class GerakPendulum : MonoBehaviour
             GameObject bolaBaru = Instantiate(cetakanBola, posisiGantung, Quaternion.identity, transform);
             bolaBaru.name = "Bola_" + (i + 1);
 
+            // 1) BOLA: warna gradasi (khusus MeshRenderer, bukan TrailRenderer)
             float rasio = jumlahBola > 1 ? (float)i / (jumlahBola - 1) : 0f;
             Color warnaGradasi = Color.HSVToRGB(Mathf.Lerp(0.55f, 0.05f, rasio), 0.9f, 1f);
-            Renderer rend = bolaBaru.GetComponent<Renderer>();
+
+            MeshRenderer rend = bolaBaru.GetComponent<MeshRenderer>();
             if (rend != null)
             {
                 rend.material.color = warnaGradasi;
@@ -62,13 +110,14 @@ public class GerakPendulum : MonoBehaviour
                 rend.material.SetColor("_EmissionColor", warnaGradasi * 1.5f);
             }
 
+            // 2) GARIS JEJAK: putih seperti angin (tidak mengikuti warna bola)
             TrailRenderer trail = bolaBaru.GetComponent<TrailRenderer>();
             if (trail != null)
             {
-                trail.startColor = warnaGradasi;
-                trail.endColor = new Color(warnaGradasi.r, warnaGradasi.g, warnaGradasi.b, 0f);
+                AturJejakAngin(trail);
             }
 
+            // 3) Audio
             AudioSource audio = bolaBaru.AddComponent<AudioSource>();
             audio.playOnAwake = false;
             audio.spatialBlend = 0f;
