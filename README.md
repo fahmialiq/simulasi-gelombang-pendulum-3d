@@ -8,8 +8,9 @@ Simulasi interaktif 3D berbasis fisika harmonik sederhana yang memvisualisasikan
 
 ##  Anggota Kelompok & Pembagian Peran
 1. **Faris (`@farislmbrk`)** – *Lead Developer & Fisika Simulasi* (`GerakPendulum.cs`, integrasi sistem, *build* WebGL)
-2. **Hana Mizu** – *Kamera & Interaksi* (`KameraInteraktif.cs`, `PresetSkenario.cs`, uji coba skenario)
+2. **Hana Mizu** – *Interaksi* (`PresetSkenario.cs`, uji coba skenario)
 3. **Ariani** – *UI/UX, Pencahayaan & Aset* (`HUDController.cs`, `PolesVisualDanUI.cs`, *3-point lighting*, material & *normal map*)
+4. **Fahmi** – *Kamera & Revisi Simulasi* (`KameraInteraktif.cs`, revisi `GerakPendulum.cs`, )
 
 ##  Fitur & Kontrol Simulasi
 * **Pengaturan Parameter Real-Time:** Mengubah nilai percepatan gravitasi ($g$), lebar ayunan (amplitudo), jumlah bola (3–25 bandul), dan kecepatan waktu simulasi.
